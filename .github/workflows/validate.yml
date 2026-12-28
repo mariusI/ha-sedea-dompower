@@ -40,12 +40,16 @@ jobs:
   home-assistant:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ["2026.3.0", "2026.12.3"]
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Load the integration in Home Assistant with a simulated strip
         run: |
-          docker run --rm --network none \
+          docker run --rm --network bridge \
             -v "$PWD:/repo:ro" -w /repo --entrypoint python \
-            ghcr.io/home-assistant/home-assistant:2026.12.3 tests/smoke_ha.py
+            ghcr.io/home-assistant/home-assistant:${{ matrix.core }} tests/smoke_ha.py

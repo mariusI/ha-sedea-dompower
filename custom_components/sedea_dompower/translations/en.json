@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect a power strip",
+        "description": "Enter the strip’s reserved IPv4 address. Start in monitoring mode and choose any controllable outlets later.",
+        "data": {
+          "host": "IPv4 address"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the address",
+        "description": "Use this only for the same strip. Saving clears all outlet control permissions and keeps energy totals.",
+        "data": {
+          "host": "IPv4 address"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Use a private IPv4 address ending in 1–254, without a scheme, port or path",
+      "cannot_connect": "Cannot reach the strip. Check its address and local network access",
+      "invalid_response": "The device did not return valid readings for all six outlets"
+    },
+    "abort": {
+      "already_configured": "A strip with this address is already configured",
+      "reconfigure_successful": "Address saved. All outlets are now read-only"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Outlet control",
+        "description": "Only selected outlets can be switched. Leave all unchecked for monitoring only. Protect critical equipment and the device running Home Assistant. A reading of 0 W does not mean an outlet is empty.",
+        "data": {
+          "writable": "Outlets to control"
+        }
+      }
+    },
+    "error": {
+      "invalid_selection": "Choose only outlets 1 to 6"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "name": "Connection"
+      },
+      "relay": {
+        "name": "Relay {port}"
+      }
+    },
+    "sensor": {
+      "power": {
+        "name": "Power {port}"
+      },
+      "current": {
+        "name": "Current {port}"
+      },
+      "energy": {
+        "name": "Estimated energy {port}"
+      },
+      "total_power": {
+        "name": "Total power"
+      }
+    },
+    "switch": {
+      "outlet": {
+        "name": "Outlet {port}"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      }
+    }
+  }
+}

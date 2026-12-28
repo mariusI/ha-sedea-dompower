@@ -1,91 +1,70 @@
 # SEDEA DOMPOWER 531006 pentru Home Assistant
 
-[English](README.md) · [Pachet](dompower.yaml) · [Panou](dashboard.yaml) · [Licență MIT](LICENSE)
+[English](README.md) · **v0.1.0** · Home Assistant Core **2026.3.0+** · [MIT](LICENSE)
 
-Monitorizezi local **cele șase prize ale unui prelungitor SEDEA DOMPOWER 531006**. Vezi starea fiecărui releu, puterea în W, curentul în A, energia estimată în kWh pentru fiecare priză și puterea totală. Pachetul folosește integrările incluse în Home Assistant. Nu ai nevoie de HACS, de o componentă Python separată sau de un cont în cloud.
+Monitorizezi local toate cele șase prize ale prelungitorului SEDEA DOMPOWER 531006. Vezi starea releelor, puterea, curentul și energia estimată pentru fiecare priză. **Inițial poți doar să monitorizezi.** Alegi separat prizele pentru care activezi comenzile de pornire și oprire.
 
-**Inițial poți doar să monitorizezi.** Alegi separat prizele pe care Home Assistant le poate comuta. Lasă în afara listei calculatorul pe care rulează Home Assistant, echipamentele de rețea și aparatele a căror alimentare nu trebuie întreruptă.
+[**Adaugă proiectul în HACS**](https://my.home-assistant.io/redirect/hacs_repository/?owner=mariusI&repository=ha-sedea-dompower&category=integration) · [**Configurează integrarea instalată**](https://my.home-assistant.io/redirect/config_flow_start/?domain=sedea_dompower)
 
-## Verifică mai întâi compatibilitatea
-
-Conectează prelungitorul la rețeaua locală înainte de instalare. Pachetul nu configurează Wi-Fi. Rezervă în router adresa IPv4 privată a prelungitorului (ultimul octet între 1 și 254) și verifică dacă Home Assistant îl poate accesa prin HTTP. Prototipul a comunicat prin HTTP necriptat, fără autentificare. Limitează accesul la dispozitive de încredere și nu expune portul prelungitorului pe internet.
-
-Din rețeaua Home Assistant, deschide `http://<IP_PRELUNGITOR>/?cmd=511` după ce înlocuiești marcajul cu adresa prelungitorului. Cererea citește starea prizelor. Răspunsul trebuie să conțină `response` 511, `code` 200 și trei liste a câte șase valori în `data`. Mai jos este un **exemplu fictiv**.
-
-```json
-{
-  "response": 511,
-  "code": 200,
-  "data": {
-    "switch": [1, 0, 0, 0, 0, 1],
-    "watt": ["8.50", "0.00", "0.00", "0.00", "0.00", "0.00"],
-    "amp": ["0.1", "0.0", "0.0", "0.0", "0.0", "0.0"]
-  }
-}
-```
-
-**Ce am verificat**
-
-Prototipul inițial a funcționat pe un exemplar fizic 531006 cu Home Assistant Core 2026.12.3. Am citit toate cele șase canale și am confirmat oprirea și repornirea prizei 6, fără aparat conectat. Pachetul public are teste separate, fără hardware. Acestea nu confirmă funcționarea versiunii publice pe echipamente reale, pe alte versiuni de firmware sau la comutarea tuturor prizelor.
+Această integrare a comunității se instalează prin link, ca **repository personalizat**. Nu este încă listat în catalogul implicit. Interfața de configurare este disponibilă în română, engleză și franceză.
 
 ## Instalare
 
-1. Fă o copie de siguranță a configurației Home Assistant. Copiază [dompower.yaml](dompower.yaml) lângă `configuration.yaml`.
-2. În copia locală, înlocuiește `SET_ME` din `host: "SET_ME"` doar cu adresa IPv4 privată a prelungitorului. Păstrează ghilimelele și lasă `writable: []` neschimbat.
-3. Adaugă [pachetul](https://www.home-assistant.io/docs/configuration/packages/) în `configuration.yaml`. Dacă ai deja secțiunile `homeassistant` sau `packages`, completează-le fără să le dublezi.
+Dacă folosești deja pachetul YAML, [oprește mai întâi citirile vechi](#trecerea-de-la-yaml). În caz contrar, alege una dintre metodele de mai jos.
 
-   ```yaml
-   homeassistant:
-     packages:
-       sedea_dompower: !include dompower.yaml
-   ```
+Adresa proiectului pentru ambele metode
 
-   Dacă folosești deja `packages: !include_dir_named packages`, pune doar `dompower.yaml` în acel director și omite blocul de mai sus.
-4. Verifică fișierele în [Configurare → Instrumente → YAML](https://www.home-assistant.io/docs/tools/dev-tools/). Rezolvă eventualele erori înainte de a reporni Home Assistant Core. În **Instrumente → States**, caută `sensor.dompower_531006` și verifică dacă are starea `ok`.
-5. Pentru [panoul opțional](https://www.home-assistant.io/dashboards/dashboards/), mergi la **Configurare → Tablouri de bord** și creează un panou nou, gol. Deschide-l, alege **Modifică panou → ⋮ → Raw configuration editor**, lipește tot conținutul din [dashboard.yaml](dashboard.yaml) și salvează. Operațiunea înlocuiește conținutul panoului pe care îl editezi.
+```text
+https://github.com/mariusI/ha-sedea-dompower
+```
 
-## Activează comenzile doar pentru prizele dorite
+- **[Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/) · de la Core 2026.11.** Deschide **Settings → Marketplace → Add from link**. Conectează contul GitHub dacă ți se cere. Lipește adresa proiectului, alege **Integration** dacă apare opțiunea și apasă **Add**. Deschide proiectul și selectează **Install**. Continuă dacă se deschide configurarea sau repornește Home Assistant Core dacă ți se cere.
+- **[HACS](https://www.hacs.xyz/docs/faq/custom_repositories/) · versiunile compatibile anterioare.** Folosește linkul HACS de mai sus sau deschide **HACS → ⋮ → Custom repositories**. Lipește adresa proiectului, alege **Integration** și apasă **Add**. Caută SEDEA DOMPOWER, descarcă integrarea și repornește Home Assistant Core.
 
-După prima citire reușită, verifică fizic dacă priza de test este goală. Valoarea de 0 W nu garantează acest lucru. Dacă priza 6 este liberă, schimbă `writable: []` în `writable: [6]`, verifică configurația și repornește Core. Oprește și repornește priza, apoi verifică starea releului. Folosește doar numere întregi de la 1 la 6. Pentru a dezactiva din nou comenzile prin pachet, revino la `writable: []`, verifică fișierele și repornește Core.
+## Conectarea prelungitorului
 
-Panoul cere confirmare înainte de fiecare comutare. Pachetul verifică din nou lista și permite comanda doar dacă ultima citire validă are mai puțin de 60 de secunde. Aceste măsuri se aplică în pachet. Prelungitorul poate accepta comenzi și de la alte echipamente din rețeaua locală.
+1. Conectează prelungitorul la rețeaua locală și rezervă-i în router o adresă IPv4 privată prin DHCP. Home Assistant trebuie să îl poată accesa prin HTTP necriptat. Permite accesul doar dispozitivelor de încredere și nu expune prelungitorul pe internet.
+2. Dacă nu s-a deschis configurarea, [pornește-o aici](https://my.home-assistant.io/redirect/config_flow_start/?domain=sedea_dompower) sau mergi la **Configurare → Dispozitive și servicii → Adaugă integrare → SEDEA DOMPOWER**.
+3. Introdu doar adresa IPv4 privată. Ultimul număr trebuie să fie între 1 și 254. Adaugă separat fiecare prelungitor. Integrarea nu detectează automat dispozitivele și nu configurează Wi-Fi.
+4. Verifică legătura și citirile înainte să activezi comenzile. Dacă adresa IP se schimbă, folosește **⋮ → Reconfigurează** pentru prelungitorul respectiv. Schimbarea adresei golește lista prizelor pe care le poți comuta.
 
-## Entități și depanare
+### Alegerea prizelor pe care le poți comuta
 
-Înlocuiește `N` cu numărul prizei, de la 1 la 6.
+Apasă **Configurează** în dreptul integrării. Lasă lista goală dacă vrei doar monitorizare. Pentru un test, verifică fizic dacă priza este liberă și selecteaz-o numai pe aceasta. **Valoarea de 0 W nu garantează că priza este goală.** Lasă în afara listei calculatorul pe care rulează Home Assistant, echipamentele de rețea și aparatele a căror alimentare nu trebuie întreruptă.
 
-| Entitate | Rol |
+După fiecare comandă, integrarea recitește starea releului. Dacă lipsește confirmarea, verifică starea fizică înainte să reîncerci.
+
+## Ce apare în Home Assistant
+
+| Nivel | Entități |
 | --- | --- |
-| `sensor.dompower_531006` | Starea conexiunii |
-| `input_button.dompower_refresh` | Solicită o nouă citire |
-| `binary_sensor.dompower_relay_N` | Starea releului, inclusiv atunci când comenzile sunt dezactivate |
-| `switch.dompower_outlet_N` | Comanda unei prize activate explicit |
-| `sensor.dompower_power_N`, `sensor.dompower_current_N` | Puterea instantanee (W) și curentul (A) |
-| `sensor.dompower_energy_N` | Energia cumulată estimată (kWh) |
-| `sensor.dompower_total_power` | Suma puterilor celor șase prize (W) |
+| Fiecare dintre cele șase prize | Starea releului (senzor binar), puterea (W), curentul (A), energia cumulată estimată (kWh) |
+| Întregul prelungitor | Puterea totală (W), starea conexiunii și butonul de actualizare manuală |
+| Comenzi opționale | Șase comutatoare, disponibile numai pentru prizele selectate în **Configurează** |
 
-- **`unconfigured`** — verifică adresa și includerea pachetului.
-- **`offline`** — verifică rezervarea DHCP, accesul din Home Assistant și formatul răspunsului. Izolarea rețelei de oaspeți poate bloca accesul chiar dacă routerul afișează prelungitorul. În mod normal, HA citește datele la 20 de secunde. După o întrerupere prelungită, reîncearcă aproximativ la cinci minute. După restabilirea conexiunii, poți cere imediat o citire.
-- **Entitate absentă în panou** — caută eventuale conflicte cu identificatorii existenți. Pachetul are identificatori ficși și gestionează un singur prelungitor.
-- **Energie** — Home Assistant [integrează puterea în timp](https://www.home-assistant.io/integrations/integration/) prin metoda trapezelor. Întreruperile și schimbările rapide de consum pot afecta estimarea. Măsurarea începe la instalare.
+Integrarea citește datele la 20 de secunde. După trei minute de încercări nereușite, integrarea reîncearcă la fiecare cinci minute. Verifică rezervarea DHCP și izolarea rețelei de oaspeți, apoi solicită o nouă citire.
 
-## Dezinstalare
+Energia se estimează prin metoda trapezelor între două măsurători consecutive la cel mult 60 de secunde distanță. Perioadele fără conexiune și pauzele mai lungi sunt excluse, deci consumul real poate fi mai mare. În [panoul Energie](https://www.home-assistant.io/docs/energy/individual-devices/), adaugă fiecare consumator o singură dată.
 
-Elimină panoul opțional și referința la pachet. Mută fișierul în afara directoarelor incluse automat, verifică configurația și repornește Core. Prelungitorul rămâne conectat la Wi-Fi.
+**Panou opțional pentru primul prelungitor.** Creează un [panou gol](https://www.home-assistant.io/dashboards/dashboards/), deschide **Modifică panou → ⋮ → Raw configuration editor**, lipește conținutul din [dashboard-hacs.yaml](dashboard-hacs.yaml) și salvează. Verifică identificatorii entităților dacă ai redenumit dispozitive, ai migrat de la YAML sau ai mai multe prelungitoare.
 
-## Proiecte înrudite
+## Trecerea de la YAML
 
-[MaxSmart pentru Home Assistant](https://github.com/Superkikim/mh-maxsmart-hass) acceptă produse similare bazate pe Revogi. Un [exemplu de pe forumul openHAB](https://community.openhab.org/t/http-get-request-with-json-result/41566) descrie comenzi HTTP similare. Compatibilitatea acestui pachet cu alte dispozitive rămâne neverificată.
+1. Fă o copie de siguranță a configurației. Notează identificatorii folosiți în automatizări, panouri și monitorizarea energiei.
+2. Elimină referința la pachet sau mută `dompower.yaml` în afara directorului inclus automat. Verifică fișierele și repornește Core. Confirmă că pachetul YAML nu mai citește date **înainte să adaugi același prelungitor** în integrare.
+3. Configurează integrarea doar pentru monitorizare. Actualizează referințele și înlocuiește sursele vechi din Energie. Identificatorii și istoricul nu se transferă și nu se combină automat.
 
-## Teste și feedback
+Dacă păstrezi pachetul YAML, consultă [ghidul în română](docs/YAML.ro.md), [ghidul în engleză](docs/YAML.md) și [panoul versiunii YAML](dashboard.yaml). Folosește o singură variantă pentru fiecare prelungitor.
 
-Din rădăcina proiectului, într-un mediu virtual Python, rulează testele locale.
+## Verificări și feedback
+
+Prototipul YAML inițial a citit toate cele șase canale de pe un exemplar fizic 531006, cu Home Assistant Core 2026.12.3. Am confirmat oprirea și repornirea doar pe priza 6, fără aparat conectat. **Integrarea Python are doar teste offline.** Versiunea 0.1.0 necesită încă verificare pe un prelungitor real.
+
+Rulează testele din rădăcina proiectului, într-un mediu virtual Python.
 
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 ```
 
-Dacă deschizi un issue, include modelul, versiunea de firmware dacă o cunoști, versiunea Home Assistant Core, starea conexiunii, rezultatul așteptat și rezultatul observat. Menționează ce priză goală ai testat, dacă este cazul. Elimină parolele, numele și adresele de rețea, seriile, adresele de configurare, jurnalele complete și capturile din locuință.
-
-[MIT](LICENSE) · Proiect independent al comunității.
+Când raportezi o problemă, include modelul, versiunea de firmware dacă o cunoști, versiunea Home Assistant Core, versiunea integrării, metoda de instalare, rezultatul așteptat și cel observat. Elimină parolele, adresele IP și MAC, numele rețelelor, seriile și adresele de configurare din fragmentele publicate.

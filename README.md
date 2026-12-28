@@ -1,91 +1,70 @@
 # SEDEA DOMPOWER 531006 for Home Assistant
 
-[Română](README.ro.md) · [Package](dompower.yaml) · [Dashboard](dashboard.yaml) · [MIT license](LICENSE)
+[Română](README.ro.md) · **v0.1.0** · Home Assistant Core **2026.3.0+** · [MIT](LICENSE)
 
-Monitor **six outlets on one SEDEA DOMPOWER 531006** over the local network. Read relay states, watts and amps, estimate energy per outlet in kWh and see total power. The package uses built-in Home Assistant integrations. No HACS, custom Python component or cloud account is required.
+Monitor all six outlets of a SEDEA DOMPOWER 531006 over your local network. See which relays are on, measure power and current, and track estimated energy per outlet. **The integration starts in read-only mode.** Enable switching only for outlets you choose.
 
-**Monitoring is the default.** Choose exactly which outlets Home Assistant may switch. Leave the host running Home Assistant, network equipment and any critical loads out of that list.
+[**Add the repository to HACS**](https://my.home-assistant.io/redirect/hacs_repository/?owner=mariusI&repository=ha-sedea-dompower&category=integration) · [**Set up the installed integration**](https://my.home-assistant.io/redirect/config_flow_start/?domain=sedea_dompower)
 
-## Check compatibility first
-
-The strip must already be on your LAN. Wi-Fi setup is outside the scope of this package. Reserve its private IPv4 address in your router (last octet 1–254) and confirm Home Assistant can reach it over HTTP. The prototype used plain HTTP without credentials. Keep access restricted to trusted clients and never forward the strip's port to the internet.
-
-From the Home Assistant network, open `http://<STRIP_IP>/?cmd=511` after replacing the placeholder. This reads status. Expect `response` 511, `code` 200 and three arrays with six entries each in `data`. Here is a **synthetic** example.
-
-```json
-{
-  "response": 511,
-  "code": 200,
-  "data": {
-    "switch": [1, 0, 0, 0, 0, 1],
-    "watt": ["8.50", "0.00", "0.00", "0.00", "0.00", "0.00"],
-    "amp": ["0.1", "0.0", "0.0", "0.0", "0.0", "0.0"]
-  }
-}
-```
-
-**What was tested**
-
-The original prototype ran against one physical 531006 with Home Assistant Core 2026.12.3. It read all six channels and confirmed that empty outlet 6 switched off and back on. The public package has separate offline tests. The public version still needs field reports across firmware versions and outlets.
+This independent community integration is available as a **custom repository**. It has no default catalog listing. The setup interface supports English, Romanian and French.
 
 ## Install
 
-1. Back up your Home Assistant configuration. Copy [dompower.yaml](dompower.yaml) next to `configuration.yaml`.
-2. In your local copy, replace `SET_ME` in `host: "SET_ME"` with the strip's private IPv4 address only. Keep the quotes and leave `writable: []` unchanged.
-3. Merge this [package entry](https://www.home-assistant.io/docs/configuration/packages/) into `configuration.yaml`. Keep just one `homeassistant` section and one `packages` key.
+Already using the YAML package? [Stop the old polling first](#moving-from-yaml). Otherwise, choose one installation method.
 
-   ```yaml
-   homeassistant:
-     packages:
-       sedea_dompower: !include dompower.yaml
-   ```
+Repository URL for either method
 
-   If you already use `packages: !include_dir_named packages`, put only `dompower.yaml` in that directory instead and skip the entry above.
-4. In [Settings → Tools → YAML](https://www.home-assistant.io/docs/tools/dev-tools/), check the configuration. Resolve errors before restarting Home Assistant Core. In **Tools → States**, look for `sensor.dompower_531006` with state `ok`.
-5. Optional [dashboard](https://www.home-assistant.io/dashboards/dashboards/) — go to **Settings → Dashboards → Add dashboard → New dashboard from scratch**. Open the empty dashboard, choose **Edit dashboard → ⋮ → Raw configuration editor**, paste all of [dashboard.yaml](dashboard.yaml) and save. This replaces the contents of the dashboard you are editing.
+```text
+https://github.com/mariusI/ha-sedea-dompower
+```
 
-## Enable control selectively
+- **[Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/) · Core 2026.11 and later.** Open **Settings → Marketplace → Add from link**. Connect GitHub if prompted. Paste the URL, choose **Integration** if asked and select **Add**. Open the repository and select **Install**. Continue if setup opens, or restart Home Assistant Core if requested.
+- **[HACS](https://www.hacs.xyz/docs/faq/custom_repositories/) · earlier supported versions.** Use the HACS link above or open **HACS → ⋮ → Custom repositories**. Paste the URL, choose **Integration** and select **Add**. Find SEDEA DOMPOWER, download it and restart Home Assistant Core.
 
-After the first successful read, physically verify that a test outlet is empty. A reading of 0 W alone does not establish this. If outlet 6 is empty, change `writable: []` to `writable: [6]`, check the configuration and restart Core. Switch that outlet off and on, then verify its relay state. Use integers 1 through 6 only. Restore `writable: []` and repeat the check and restart to disable control through this package.
+## Connect a strip
 
-The dashboard asks for confirmation before each change. The package checks the outlet list again and only builds a switching request for readings less than 60 seconds old. These controls apply inside this package. The strip itself may still accept commands from other LAN clients.
+1. Connect the strip to your LAN and reserve its private IPv4 address in your router using DHCP. Home Assistant must be able to reach it over plain HTTP. Restrict access to trusted devices and never expose the strip to the internet.
+2. If setup has not opened, [start configuration](https://my.home-assistant.io/redirect/config_flow_start/?domain=sedea_dompower) or use **Settings → Devices & services → Add integration → SEDEA DOMPOWER**.
+3. Enter only the private IPv4 address, with the last octet between 1 and 254. Each strip needs its own entry. Setup is manual, with no automatic discovery or Wi-Fi pairing.
+4. Check connectivity and readings before enabling any controls. If the IP changes, use **⋮ → Reconfigure** on the entry. Changing the address clears the list of controllable outlets.
 
-## Entities and troubleshooting
+### Choose which outlets can switch
 
-Replace `N` with the outlet number from 1 to 6.
+Open **Configure** on the integration entry. Leave the selection empty for monitoring only. To test switching, physically verify that an outlet is empty and select only that outlet. **A reading of 0 W does not prove that a socket is empty.** Keep the Home Assistant host, network equipment and critical loads out of the selection.
 
-| Entity | Purpose |
+The integration checks the relay state after each command. If confirmation fails, verify the physical state before retrying.
+
+## What appears in Home Assistant
+
+| Scope | Entities |
 | --- | --- |
-| `sensor.dompower_531006` | Connection status |
-| `input_button.dompower_refresh` | Request a fresh reading |
-| `binary_sensor.dompower_relay_N` | Read relay state even when switching is disabled |
-| `switch.dompower_outlet_N` | Control an explicitly enabled outlet |
-| `sensor.dompower_power_N`, `sensor.dompower_current_N` | Instantaneous power (W) and current (A) |
-| `sensor.dompower_energy_N` | Estimated cumulative energy (kWh) |
-| `sensor.dompower_total_power` | Sum of all six power readings (W) |
+| Each of six outlets | Relay state (binary sensor), power (W), current (A), cumulative energy estimate (kWh) |
+| Whole strip | Total power (W), connectivity and manual refresh |
+| Optional controls | Six switches, each available only when selected in **Configure** |
 
-- **`unconfigured`** — check the host value and package include.
-- **`offline`** — check the DHCP reservation, LAN access from Home Assistant and the response format. Guest isolation can block traffic even when the router lists the strip. Normal polling is every 20 seconds. Longer outages reduce retries to about once every five minutes. Use the refresh button after fixing connectivity.
-- **Missing dashboard entity** — check for ID conflicts with existing entities. The package targets one strip and uses fixed identifiers.
-- **Energy** — Home Assistant [integrates power over time](https://www.home-assistant.io/integrations/integration/) using the trapezoidal method. Gaps and rapid load changes affect the estimate. Collection starts at installation.
+The strip is polled every 20 seconds. After three minutes of repeated failures, retries slow to once every five minutes. If connectivity drops, check the DHCP reservation and guest network isolation, then request a refresh.
 
-## Remove
+Energy uses the trapezoidal rule between consecutive power samples up to 60 seconds apart. Downtime and longer gaps are excluded, so totals can understate actual use. In the [Energy dashboard](https://www.home-assistant.io/docs/energy/individual-devices/), count each load only once.
 
-Remove the optional dashboard and package entry, then move the package file outside any automatically included directory. Check the configuration and restart Core. Removing this package does not disconnect the strip from Wi-Fi.
+**Optional dashboard for the first strip.** Create an [empty dashboard](https://www.home-assistant.io/dashboards/dashboards/), open **Edit dashboard → ⋮ → Raw configuration editor**, paste [dashboard-hacs.yaml](dashboard-hacs.yaml) and save. Check the entity IDs if you renamed devices, migrated from YAML or added more strips.
 
-## Related work
+## Moving from YAML
 
-[MaxSmart for Home Assistant](https://github.com/Superkikim/mh-maxsmart-hass) supports related Revogi-based products. An [openHAB protocol example](https://community.openhab.org/t/http-get-request-with-json-result/41566) documents similar local HTTP commands. Compatibility with other devices is unverified.
+1. Back up your configuration and note any entity IDs used by automations, dashboards and energy tracking.
+2. Remove the package include or move `dompower.yaml` out of the automatically included directory. Check the configuration and restart Core. Confirm that YAML polling has stopped **before adding the same strip** to the integration.
+3. Set up the integration in read-only mode. Update references and replace the old Energy sources. Entity IDs and history are not automatically migrated or merged.
 
-## Tests and feedback
+To keep the standalone YAML setup, use the [English guide](docs/YAML.md), [Romanian guide](docs/YAML.ro.md) and [legacy dashboard](dashboard.yaml). Run only one implementation per strip.
 
-In a Python virtual environment, run these offline checks from the repository root.
+## Verification and feedback
+
+The original YAML prototype read all six channels on a physical 531006 with Home Assistant Core 2026.12.3. An off/on test was confirmed on empty outlet 6 only. **The Python integration has offline tests only.** Live verification of v0.1.0 is still pending.
+
+Run the suite in a Python virtual environment from the repository root.
 
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 ```
 
-When opening an issue, include the model, firmware if known, Home Assistant Core version, connection status, expected result and observed result. Mention which empty outlet you tested, if any. Share only redacted examples. Omit credentials, network names and addresses, serial numbers, setup URLs, full logs and screenshots of your home.
-
-[MIT](LICENSE) · Independent community project.
+For bug reports, include the model, firmware if known, Core and integration versions, installation method, expected behavior and actual result. Remove credentials, IP and MAC addresses, network names, serial numbers and setup URLs before sharing excerpts.

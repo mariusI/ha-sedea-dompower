@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectează un prelungitor",
+        "description": "Introdu adresa IPv4 rezervată prelungitorului. Inițial, toate prizele sunt doar pentru monitorizare. Poți activa comenzile ulterior.",
+        "data": {
+          "host": "Adresă IPv4"
+        }
+      },
+      "reconfigure": {
+        "title": "Schimbă adresa",
+        "description": "Folosește această opțiune doar pentru același prelungitor. Salvarea dezactivează comenzile pentru toate prizele și păstrează energia acumulată.",
+        "data": {
+          "host": "Adresă IPv4"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Introdu o adresă IPv4 privată, cu ultimul număr între 1 și 254, fără protocol, port sau cale",
+      "cannot_connect": "Prelungitorul nu răspunde. Verifică adresa și accesul la rețeaua locală",
+      "invalid_response": "Dispozitivul nu a trimis valori valide pentru toate cele șase prize"
+    },
+    "abort": {
+      "already_configured": "Există deja un prelungitor configurat la această adresă",
+      "reconfigure_successful": "Adresa a fost salvată. Toate prizele sunt acum doar pentru monitorizare"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Controlul prizelor",
+        "description": "Poți comuta doar prizele bifate. Lasă lista goală pentru monitorizare. Evită prizele care alimentează echipamente critice sau sistemul Home Assistant. O citire de 0 W nu garantează că priza este liberă.",
+        "data": {
+          "writable": "Prize pe care le poți comuta"
+        }
+      }
+    },
+    "error": {
+      "invalid_selection": "Alege doar prize de la 1 la 6"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "name": "Conexiune"
+      },
+      "relay": {
+        "name": "Releu {port}"
+      }
+    },
+    "sensor": {
+      "power": {
+        "name": "Putere priza {port}"
+      },
+      "current": {
+        "name": "Curent priza {port}"
+      },
+      "energy": {
+        "name": "Energie estimată priza {port}"
+      },
+      "total_power": {
+        "name": "Putere totală"
+      }
+    },
+    "switch": {
+      "outlet": {
+        "name": "Priza {port}"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Actualizează"
+      }
+    }
+  }
+}

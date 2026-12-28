@@ -1,0 +1,352 @@
+# Paste into a new Home Assistant dashboard's raw configuration editor.
+# The integration controls write access. This view only shows available switches.
+title: DOMPOWER
+views:
+  - title: Outlets
+    path: outlets
+    type: sections
+    max_columns: 3
+    header:
+      layout: responsive
+      card:
+        type: markdown
+        text_only: true
+        content: |-
+          # SEDEA DOMPOWER
+          {% set status = states('binary_sensor.sedea_dompower_connected') %}
+          {% set ports = state_attr('binary_sensor.sedea_dompower_connected', 'writable') or [] %}
+          {% if status == 'off' %}
+          No response from the strip. Check its local connection and tap Refresh.
+          {% elif status == 'on' and ports %}
+          Control enabled for {{ 'outlet' if ports | count == 1 else 'outlets' }} {{ ports | join(', ') }}.
+          {% elif status == 'on' %}
+          All six outlets are monitored in read-only mode.
+          {% else %}
+          Waiting for the first reading.
+          {% endif %}
+    badges:
+      - type: entity
+        entity: binary_sensor.sedea_dompower_connected
+        name: Status
+        show_name: true
+        icon: mdi:lan-connect
+      - type: entity
+        entity: sensor.sedea_dompower_total_power
+        name: Total power
+        show_name: true
+        icon: mdi:flash
+      - type: entity
+        entity: button.sedea_dompower_refresh
+        name: Refresh
+        icon: mdi:refresh
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.sedea_dompower_refresh
+    sections:
+      - type: grid
+        cards:
+          - type: entities
+            title: Outlet 1
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.sedea_dompower_relay_1
+                name: Relay
+                icon: mdi:power-socket-eu
+              - entity: sensor.sedea_dompower_power_1
+                name: Power
+              - entity: sensor.sedea_dompower_current_1
+                name: Current
+              - entity: sensor.sedea_dompower_energy_1
+                name: Estimated energy
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_1, state: "on"}
+                row:
+                  type: button
+                  name: Outlet 1
+                  icon: mdi:power
+                  action_name: Turn off
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_off
+                    target: {entity_id: switch.sedea_dompower_outlet_1}
+                    confirmation:
+                      text: Turn off power to outlet 1?
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_1, state: "off"}
+                row:
+                  type: button
+                  name: Outlet 1
+                  icon: mdi:power
+                  action_name: Turn on
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_on
+                    target: {entity_id: switch.sedea_dompower_outlet_1}
+                    confirmation:
+                      text: Turn on power to outlet 1?
+      - type: grid
+        cards:
+          - type: entities
+            title: Outlet 2
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.sedea_dompower_relay_2
+                name: Relay
+                icon: mdi:power-socket-eu
+              - entity: sensor.sedea_dompower_power_2
+                name: Power
+              - entity: sensor.sedea_dompower_current_2
+                name: Current
+              - entity: sensor.sedea_dompower_energy_2
+                name: Estimated energy
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_2, state: "on"}
+                row:
+                  type: button
+                  name: Outlet 2
+                  icon: mdi:power
+                  action_name: Turn off
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_off
+                    target: {entity_id: switch.sedea_dompower_outlet_2}
+                    confirmation:
+                      text: Turn off power to outlet 2?
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_2, state: "off"}
+                row:
+                  type: button
+                  name: Outlet 2
+                  icon: mdi:power
+                  action_name: Turn on
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_on
+                    target: {entity_id: switch.sedea_dompower_outlet_2}
+                    confirmation:
+                      text: Turn on power to outlet 2?
+      - type: grid
+        cards:
+          - type: entities
+            title: Outlet 3
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.sedea_dompower_relay_3
+                name: Relay
+                icon: mdi:power-socket-eu
+              - entity: sensor.sedea_dompower_power_3
+                name: Power
+              - entity: sensor.sedea_dompower_current_3
+                name: Current
+              - entity: sensor.sedea_dompower_energy_3
+                name: Estimated energy
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_3, state: "on"}
+                row:
+                  type: button
+                  name: Outlet 3
+                  icon: mdi:power
+                  action_name: Turn off
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_off
+                    target: {entity_id: switch.sedea_dompower_outlet_3}
+                    confirmation:
+                      text: Turn off power to outlet 3?
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_3, state: "off"}
+                row:
+                  type: button
+                  name: Outlet 3
+                  icon: mdi:power
+                  action_name: Turn on
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_on
+                    target: {entity_id: switch.sedea_dompower_outlet_3}
+                    confirmation:
+                      text: Turn on power to outlet 3?
+      - type: grid
+        cards:
+          - type: entities
+            title: Outlet 4
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.sedea_dompower_relay_4
+                name: Relay
+                icon: mdi:power-socket-eu
+              - entity: sensor.sedea_dompower_power_4
+                name: Power
+              - entity: sensor.sedea_dompower_current_4
+                name: Current
+              - entity: sensor.sedea_dompower_energy_4
+                name: Estimated energy
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_4, state: "on"}
+                row:
+                  type: button
+                  name: Outlet 4
+                  icon: mdi:power
+                  action_name: Turn off
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_off
+                    target: {entity_id: switch.sedea_dompower_outlet_4}
+                    confirmation:
+                      text: Turn off power to outlet 4?
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_4, state: "off"}
+                row:
+                  type: button
+                  name: Outlet 4
+                  icon: mdi:power
+                  action_name: Turn on
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_on
+                    target: {entity_id: switch.sedea_dompower_outlet_4}
+                    confirmation:
+                      text: Turn on power to outlet 4?
+      - type: grid
+        cards:
+          - type: entities
+            title: Outlet 5
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.sedea_dompower_relay_5
+                name: Relay
+                icon: mdi:power-socket-eu
+              - entity: sensor.sedea_dompower_power_5
+                name: Power
+              - entity: sensor.sedea_dompower_current_5
+                name: Current
+              - entity: sensor.sedea_dompower_energy_5
+                name: Estimated energy
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_5, state: "on"}
+                row:
+                  type: button
+                  name: Outlet 5
+                  icon: mdi:power
+                  action_name: Turn off
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_off
+                    target: {entity_id: switch.sedea_dompower_outlet_5}
+                    confirmation:
+                      text: Turn off power to outlet 5?
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_5, state: "off"}
+                row:
+                  type: button
+                  name: Outlet 5
+                  icon: mdi:power
+                  action_name: Turn on
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_on
+                    target: {entity_id: switch.sedea_dompower_outlet_5}
+                    confirmation:
+                      text: Turn on power to outlet 5?
+      - type: grid
+        cards:
+          - type: entities
+            title: Outlet 6
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.sedea_dompower_relay_6
+                name: Relay
+                icon: mdi:power-socket-eu
+              - entity: sensor.sedea_dompower_power_6
+                name: Power
+              - entity: sensor.sedea_dompower_current_6
+                name: Current
+              - entity: sensor.sedea_dompower_energy_6
+                name: Estimated energy
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_6, state: "on"}
+                row:
+                  type: button
+                  name: Outlet 6
+                  icon: mdi:power
+                  action_name: Turn off
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_off
+                    target: {entity_id: switch.sedea_dompower_outlet_6}
+                    confirmation:
+                      text: Turn off power to outlet 6?
+              - type: conditional
+                conditions:
+                  - {condition: state, entity: binary_sensor.sedea_dompower_connected, state: "on"}
+                  - {condition: state, entity: switch.sedea_dompower_outlet_6, state: "off"}
+                row:
+                  type: button
+                  name: Outlet 6
+                  icon: mdi:power
+                  action_name: Turn on
+                  tap_action:
+                    action: perform-action
+                    perform_action: switch.turn_on
+                    target: {entity_id: switch.sedea_dompower_outlet_6}
+                    confirmation:
+                      text: Turn on power to outlet 6?
+
+  - title: History
+    path: history
+    type: masonry
+    cards:
+      - type: history-graph
+        title: Power by outlet · 24 hours
+        hours_to_show: 24
+        entities:
+          - {entity: sensor.sedea_dompower_power_1, name: Outlet 1}
+          - {entity: sensor.sedea_dompower_power_2, name: Outlet 2}
+          - {entity: sensor.sedea_dompower_power_3, name: Outlet 3}
+          - {entity: sensor.sedea_dompower_power_4, name: Outlet 4}
+          - {entity: sensor.sedea_dompower_power_5, name: Outlet 5}
+          - {entity: sensor.sedea_dompower_power_6, name: Outlet 6}
+      - type: statistics-graph
+        title: Daily energy by outlet · 7 days
+        days_to_show: 7
+        period: day
+        chart_type: bar-stack
+        stat_types: [change]
+        entities:
+          - {entity: sensor.sedea_dompower_energy_1, name: Outlet 1}
+          - {entity: sensor.sedea_dompower_energy_2, name: Outlet 2}
+          - {entity: sensor.sedea_dompower_energy_3, name: Outlet 3}
+          - {entity: sensor.sedea_dompower_energy_4, name: Outlet 4}
+          - {entity: sensor.sedea_dompower_energy_5, name: Outlet 5}
+          - {entity: sensor.sedea_dompower_energy_6, name: Outlet 6}
+      - type: markdown
+        content: >-
+          Energy is estimated from sampled power. Monitoring starts when you install
+          the package. The first day is partial, and gaps can affect totals.
+          Allow a few minutes for the first statistics to appear.

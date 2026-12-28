@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connecter une multiprise",
+        "description": "Saisissez l’adresse IPv4 réservée à la multiprise. Vous pourrez ensuite activer la commande des prises de votre choix.",
+        "data": {
+          "host": "Adresse IPv4"
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier l’adresse",
+        "description": "Utilisez cette option uniquement pour la même multiprise. L’enregistrement désactive toutes les commandes et conserve les compteurs d’énergie.",
+        "data": {
+          "host": "Adresse IPv4"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Indiquez une adresse IPv4 privée dont le dernier nombre est compris entre 1 et 254, sans protocole, port ni chemin",
+      "cannot_connect": "Multiprise inaccessible. Vérifiez son adresse et l’accès au réseau local",
+      "invalid_response": "L’appareil n’a pas fourni de mesures valides pour les six prises"
+    },
+    "abort": {
+      "already_configured": "Une multiprise est déjà configurée à cette adresse",
+      "reconfigure_successful": "Adresse enregistrée. Toutes les prises sont en lecture seule"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Commande des prises",
+        "description": "Seules les prises cochées peuvent être commandées. Laissez la sélection vide pour surveiller uniquement. Évitez les équipements critiques et le serveur Home Assistant. Une mesure de 0 W ne garantit pas que la prise est libre.",
+        "data": {
+          "writable": "Prises à commander"
+        }
+      }
+    },
+    "error": {
+      "invalid_selection": "Sélectionnez uniquement les prises de 1 à 6"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "name": "Connexion"
+      },
+      "relay": {
+        "name": "Relais {port}"
+      }
+    },
+    "sensor": {
+      "power": {
+        "name": "Puissance prise {port}"
+      },
+      "current": {
+        "name": "Courant prise {port}"
+      },
+      "energy": {
+        "name": "Énergie estimée prise {port}"
+      },
+      "total_power": {
+        "name": "Puissance totale"
+      }
+    },
+    "switch": {
+      "outlet": {
+        "name": "Prise {port}"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Actualiser"
+      }
+    }
+  }
+}

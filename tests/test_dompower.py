@@ -131,13 +131,13 @@ class PackageTests(unittest.TestCase):
             for value in walk(doc):
                 if isinstance(value, str) and ("{{" in value or "{%" in value):
                     ENV.from_string(value)
-        for name in ("README.md", "README.ro.md"):
+        for name in ("docs/YAML.md", "docs/YAML.ro.md"):
             doc = (ROOT / name).read_text(encoding="utf-8")
             sample = re.search(r"```json\n(.*?)\n```", doc, re.S).group(1)
             self.assertEqual(poll(sample)[0], "ok")
             for link in re.findall(r"\]\(([^)#]+)\)", doc):
                 if "://" not in link:
-                    self.assertTrue((ROOT / link).exists(), link)
+                    self.assertTrue(((ROOT / name).parent / link).exists(), link)
 
     def test_unconfigured_and_read_only_defaults(self):
         defaults = STEPS[0]["variables"]

@@ -30,7 +30,7 @@ https://github.com/mariusI/ha-sedea-dompower
 
 ### Alegerea prizelor pe care le poți comuta
 
-Apasă **Configurează** în dreptul integrării. Lasă lista goală dacă vrei doar monitorizare. Pentru un test, verifică fizic dacă priza este liberă și selecteaz-o numai pe aceasta. **Valoarea de 0 W nu garantează că priza este goală.** Lasă în afara listei calculatorul pe care rulează Home Assistant, echipamentele de rețea și aparatele a căror alimentare nu trebuie întreruptă.
+Apasă **Configurează** în dreptul integrării. Lasă lista goală dacă vrei doar monitorizare. Comutatoarele nebifate apar ca indisponibile. Senzorii lor continuă să indice starea releelor. Pentru un test, verifică fizic dacă priza este liberă și selecteaz-o numai pe aceasta. **Valoarea de 0 W nu garantează că priza este goală.** Lasă în afara listei calculatorul pe care rulează Home Assistant, echipamentele de rețea și aparatele a căror alimentare nu trebuie întreruptă.
 
 După fiecare comandă, integrarea recitește starea releului. Dacă lipsește confirmarea, verifică starea fizică înainte să reîncerci.
 
@@ -58,7 +58,7 @@ Dacă păstrezi pachetul YAML, consultă [ghidul în română](docs/YAML.ro.md),
 
 ## Verificări și feedback
 
-Prototipul YAML inițial a citit toate cele șase canale de pe un exemplar fizic 531006, cu Home Assistant Core 2026.12.3. Am confirmat oprirea și repornirea doar pe priza 6, fără aparat conectat. **Integrarea Python are doar teste offline.** Versiunea 0.1.0 necesită încă verificare pe un prelungitor real.
+Prototipul YAML inițial a citit toate cele șase canale de pe un exemplar fizic 531006, cu Home Assistant Core 2026.12.3. Am confirmat oprirea și repornirea doar pe priza 6, fără aparat conectat. [Testele automate](https://github.com/mariusI/ha-sedea-dompower/actions/workflows/validate.yml) încarcă integrarea Python în Home Assistant Core 2026.3.0 și 2026.12.3 cu un prelungitor simulat. Verifică asocierea, permisiunile, confirmarea comenzilor și reconfigurarea. **Mai trebuie verificată integrarea Python pe un prelungitor fizic.**
 
 Rulează testele din rădăcina proiectului, într-un mediu virtual Python.
 

@@ -30,7 +30,7 @@ https://github.com/mariusI/ha-sedea-dompower
 
 ### Choose which outlets can switch
 
-Open **Configure** on the integration entry. Leave the selection empty for monitoring only. To test switching, physically verify that an outlet is empty and select only that outlet. **A reading of 0 W does not prove that a socket is empty.** Keep the Home Assistant host, network equipment and critical loads out of the selection.
+Open **Configure** on the integration entry. Unselected switches appear as unavailable. Their relay sensors continue to report the actual state. Leave the selection empty for monitoring only. To test switching, physically verify that an outlet is empty and select only that outlet. **A reading of 0 W does not prove that a socket is empty.** Keep the Home Assistant host, network equipment and critical loads out of the selection.
 
 The integration checks the relay state after each command. If confirmation fails, verify the physical state before retrying.
 
@@ -58,7 +58,7 @@ To keep the standalone YAML setup, use the [English guide](docs/YAML.md), [Roman
 
 ## Verification and feedback
 
-The original YAML prototype read all six channels on a physical 531006 with Home Assistant Core 2026.12.3. An off/on test was confirmed on empty outlet 6 only. **The Python integration has offline tests only.** Live verification of v0.1.0 is still pending.
+The original YAML prototype read all six channels on a physical 531006 with Home Assistant Core 2026.12.3. An off/on test was confirmed on empty outlet 6 only. [Automated checks](https://github.com/mariusI/ha-sedea-dompower/actions/workflows/validate.yml) load the Python integration in Home Assistant Core 2026.3.0 and 2026.12.3 with a simulated strip. They exercise configuration, outlet permissions, readback and reconfiguration. **A physical test of the Python integration is still pending.**
 
 Run the suite in a Python virtual environment from the repository root.
 

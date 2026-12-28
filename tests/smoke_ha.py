@@ -32,8 +32,11 @@ async def exercise(hass, device):
         amps=(0.1, 0.0, 0.0, 0.2, 0.0, 0.3),
     )
     writes = []
+    offline = False
 
     async def read(_client):
+        if offline:
+            raise device.DompowerConnectionError("Simulated outage")
         return snapshot
 
     async def write(_client, port, enabled):
@@ -85,6 +88,11 @@ async def exercise(hass, device):
             await entry.runtime_data.async_set_outlet(6, False)
         CHECK.assertEqual(writes, [])
 
+        duplicate = await entries.flow.async_init(
+            DOMAIN, context={"source": "user"}, data={"host": HOST}
+        )
+        CHECK.assertEqual(duplicate["reason"], "already_configured")
+
         options = await entries.options.async_init(entry.entry_id)
         result = await entries.options.async_configure(
             options["flow_id"], {"writable": ["6"]}
@@ -105,6 +113,23 @@ async def exercise(hass, device):
             CHECK.assertEqual(state(outlet), target)
             CHECK.assertEqual(state("binary_sensor.sedea_dompower_relay_6"), target)
         CHECK.assertEqual(writes, [(6, False), (6, True)])
+
+        # Losing contact must remove stale switch states and block writes.
+        offline = True
+        await entry.runtime_data.async_refresh()
+        CHECK.assertEqual(state("binary_sensor.sedea_dompower_connected"), "off")
+        CHECK.assertEqual(state(outlet), "unavailable")
+        CHECK.assertEqual(state("sensor.sedea_dompower_power_1"), "unavailable")
+        with CHECK.assertRaises(HomeAssistantError):
+            await entry.runtime_data.async_set_outlet(6, False)
+        offline = False
+        await hass.services.async_call(
+            "button", "press", {"entity_id": "button.sedea_dompower_refresh"},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+        CHECK.assertEqual(state("binary_sensor.sedea_dompower_connected"), "on")
+        CHECK.assertEqual(state(outlet), "on")
 
         flow = await entries.flow.async_init(
             DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}

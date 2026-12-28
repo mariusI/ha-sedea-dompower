@@ -1,6 +1,7 @@
 {
   "domain": "sedea_dompower",
   "name": "SEDEA DOMPOWER",
+  "categories": ["plugs_switches", "energy.meters_monitoring"],
   "codeowners": ["@mariusI"],
   "config_flow": true,
   "documentation": "https://github.com/mariusI/ha-sedea-dompower",

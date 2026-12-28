@@ -1,0 +1,480 @@
+# SEDEA DOMPOWER 531006 | Home Assistant package | one strip
+# Edit only host and writable below. Keep the list empty for monitoring.
+template:
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        seconds: "/20"
+      - trigger: state
+        entity_id: input_button.dompower_refresh
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.platform != 'time_pattern'
+             or not is_state('sensor.dompower_531006', 'offline')
+             or (now().minute % 5 == 0 and now().second < 10)
+             or (now() - states.sensor.dompower_531006.last_changed).total_seconds() < 180 }}
+    actions:
+      - variables:
+          host: "SET_ME"
+          writable: []
+          result: {}
+      - variables:
+          configured: >-
+            {{ host is defined and host is string and host == host | trim and host | regex_match('^(?:10[.](?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|172[.](?:1[6-9]|2[0-9]|3[01])|192[.]168)[.](?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])[.](?:25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]?)$') }}
+          allowed: >-
+            {{ writable | unique | list if writable is sequence and writable is not string
+               and writable is not mapping and writable | reject('integer') | list | count == 0
+               and writable | reject('in', [1,2,3,4,5,6]) | list | count == 0 else [] }}
+      - if:
+          - condition: template
+            value_template: "{{ configured }}"
+        then:
+          - action: rest_command.dompower_read
+            data:
+              host: "{{ host }}"
+            response_variable: result
+            continue_on_error: true
+      - variables:
+          packet: >-
+            {%- set body = result.get('content') if result is mapping and result.get('status') == 200 else none -%}
+            {%- set raw = (body | from_json({})) if body is string else body -%}
+            {{ raw.get('data') if raw is mapping and raw.get('response') in [511, '511']
+               and raw.get('code') in [200, '200'] and raw.get('data') is mapping else {} }}
+      - variables:
+          sample: >-
+            {%- set check = namespace(ok=true) -%}
+            {%- for key in ['watt', 'amp', 'switch'] -%}
+              {%- set values = packet.get(key) if packet is mapping else none -%}
+              {%- if values is not sequence or values is string or values is mapping or values | count != 6 -%}
+                {%- set check.ok = false -%}
+              {%- else -%}
+                {%- for value in values -%}
+                  {%- if key == 'switch' -%}
+                    {%- if value | string not in ['0', '1'] -%}{%- set check.ok = false -%}{%- endif -%}
+                  {%- elif value is boolean or not is_number(value) or value | float < 0 -%}
+                    {%- set check.ok = false -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ {'switch': packet['switch'] | map('int') | list,
+                'watt': packet['watt'] | map('float') | list,
+                'amp': packet['amp'] | map('float') | list}
+               if check.ok else {} }}
+    sensor:
+      - name: DOMPOWER 531006
+        default_entity_id: sensor.dompower_531006
+        unique_id: sedea_531006_status
+        icon: mdi:power-socket-eu
+        state: >-
+          {{ 'unconfigured' if not configured else ('ok' if sample else 'offline') }}
+        attributes:
+          data: "{{ sample }}"
+          host: "{{ host if configured else '' }}"
+          writable: "{{ allowed if sample else [] }}"
+          sampled_at: "{{ as_timestamp(now()) | int if sample else 0 }}"
+
+  - binary_sensor:
+      - name: DOMPOWER Relay 1
+        default_entity_id: binary_sensor.dompower_relay_1
+        unique_id: sedea_531006_relay_1
+        icon: mdi:power-socket-eu
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['switch'][0] == 1 if data else none }}
+      - name: DOMPOWER Relay 2
+        default_entity_id: binary_sensor.dompower_relay_2
+        unique_id: sedea_531006_relay_2
+        icon: mdi:power-socket-eu
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['switch'][1] == 1 if data else none }}
+      - name: DOMPOWER Relay 3
+        default_entity_id: binary_sensor.dompower_relay_3
+        unique_id: sedea_531006_relay_3
+        icon: mdi:power-socket-eu
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['switch'][2] == 1 if data else none }}
+      - name: DOMPOWER Relay 4
+        default_entity_id: binary_sensor.dompower_relay_4
+        unique_id: sedea_531006_relay_4
+        icon: mdi:power-socket-eu
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['switch'][3] == 1 if data else none }}
+      - name: DOMPOWER Relay 5
+        default_entity_id: binary_sensor.dompower_relay_5
+        unique_id: sedea_531006_relay_5
+        icon: mdi:power-socket-eu
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['switch'][4] == 1 if data else none }}
+      - name: DOMPOWER Relay 6
+        default_entity_id: binary_sensor.dompower_relay_6
+        unique_id: sedea_531006_relay_6
+        icon: mdi:power-socket-eu
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['switch'][5] == 1 if data else none }}
+
+    sensor:
+      - name: DOMPOWER Total Power
+        default_entity_id: sensor.dompower_total_power
+        unique_id: sedea_531006_total_power
+        device_class: power
+        unit_of_measurement: W
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['watt'] | sum | round(2) if data else none }}
+      - name: DOMPOWER Power 1
+        default_entity_id: sensor.dompower_power_1
+        unique_id: sedea_531006_power_1
+        device_class: power
+        unit_of_measurement: W
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['watt'][0] if data else none }}
+      - name: DOMPOWER Current 1
+        default_entity_id: sensor.dompower_current_1
+        unique_id: sedea_531006_current_1
+        device_class: current
+        unit_of_measurement: A
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['amp'][0] if data else none }}
+      - name: DOMPOWER Power 2
+        default_entity_id: sensor.dompower_power_2
+        unique_id: sedea_531006_power_2
+        device_class: power
+        unit_of_measurement: W
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['watt'][1] if data else none }}
+      - name: DOMPOWER Current 2
+        default_entity_id: sensor.dompower_current_2
+        unique_id: sedea_531006_current_2
+        device_class: current
+        unit_of_measurement: A
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['amp'][1] if data else none }}
+      - name: DOMPOWER Power 3
+        default_entity_id: sensor.dompower_power_3
+        unique_id: sedea_531006_power_3
+        device_class: power
+        unit_of_measurement: W
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['watt'][2] if data else none }}
+      - name: DOMPOWER Current 3
+        default_entity_id: sensor.dompower_current_3
+        unique_id: sedea_531006_current_3
+        device_class: current
+        unit_of_measurement: A
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['amp'][2] if data else none }}
+      - name: DOMPOWER Power 4
+        default_entity_id: sensor.dompower_power_4
+        unique_id: sedea_531006_power_4
+        device_class: power
+        unit_of_measurement: W
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['watt'][3] if data else none }}
+      - name: DOMPOWER Current 4
+        default_entity_id: sensor.dompower_current_4
+        unique_id: sedea_531006_current_4
+        device_class: current
+        unit_of_measurement: A
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['amp'][3] if data else none }}
+      - name: DOMPOWER Power 5
+        default_entity_id: sensor.dompower_power_5
+        unique_id: sedea_531006_power_5
+        device_class: power
+        unit_of_measurement: W
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['watt'][4] if data else none }}
+      - name: DOMPOWER Current 5
+        default_entity_id: sensor.dompower_current_5
+        unique_id: sedea_531006_current_5
+        device_class: current
+        unit_of_measurement: A
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['amp'][4] if data else none }}
+      - name: DOMPOWER Power 6
+        default_entity_id: sensor.dompower_power_6
+        unique_id: sedea_531006_power_6
+        device_class: power
+        unit_of_measurement: W
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['watt'][5] if data else none }}
+      - name: DOMPOWER Current 6
+        default_entity_id: sensor.dompower_current_6
+        unique_id: sedea_531006_current_6
+        device_class: current
+        unit_of_measurement: A
+        state_class: measurement
+        availability: "{{ is_state('sensor.dompower_531006', 'ok') }}"
+        state: >-
+          {%- set data = state_attr('sensor.dompower_531006', 'data') -%}
+          {{ data['amp'][5] if data else none }}
+
+    switch:
+      - name: DOMPOWER Outlet 1
+        default_entity_id: switch.dompower_outlet_1
+        unique_id: sedea_531006_switch_1
+        icon: mdi:power-socket-eu
+        availability: >-
+          {{ is_state('sensor.dompower_531006', 'ok')
+             and 1 in (state_attr('sensor.dompower_531006', 'writable') or [])
+             and has_value('binary_sensor.dompower_relay_1') }}
+        state: "{{ is_state('binary_sensor.dompower_relay_1', 'on') }}"
+        turn_on:
+          - action: rest_command.dompower_set
+            data: {port: 1, level: 1}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+        turn_off:
+          - action: rest_command.dompower_set
+            data: {port: 1, level: 0}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+      - name: DOMPOWER Outlet 2
+        default_entity_id: switch.dompower_outlet_2
+        unique_id: sedea_531006_switch_2
+        icon: mdi:power-socket-eu
+        availability: >-
+          {{ is_state('sensor.dompower_531006', 'ok')
+             and 2 in (state_attr('sensor.dompower_531006', 'writable') or [])
+             and has_value('binary_sensor.dompower_relay_2') }}
+        state: "{{ is_state('binary_sensor.dompower_relay_2', 'on') }}"
+        turn_on:
+          - action: rest_command.dompower_set
+            data: {port: 2, level: 1}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+        turn_off:
+          - action: rest_command.dompower_set
+            data: {port: 2, level: 0}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+      - name: DOMPOWER Outlet 3
+        default_entity_id: switch.dompower_outlet_3
+        unique_id: sedea_531006_switch_3
+        icon: mdi:power-socket-eu
+        availability: >-
+          {{ is_state('sensor.dompower_531006', 'ok')
+             and 3 in (state_attr('sensor.dompower_531006', 'writable') or [])
+             and has_value('binary_sensor.dompower_relay_3') }}
+        state: "{{ is_state('binary_sensor.dompower_relay_3', 'on') }}"
+        turn_on:
+          - action: rest_command.dompower_set
+            data: {port: 3, level: 1}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+        turn_off:
+          - action: rest_command.dompower_set
+            data: {port: 3, level: 0}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+      - name: DOMPOWER Outlet 4
+        default_entity_id: switch.dompower_outlet_4
+        unique_id: sedea_531006_switch_4
+        icon: mdi:power-socket-eu
+        availability: >-
+          {{ is_state('sensor.dompower_531006', 'ok')
+             and 4 in (state_attr('sensor.dompower_531006', 'writable') or [])
+             and has_value('binary_sensor.dompower_relay_4') }}
+        state: "{{ is_state('binary_sensor.dompower_relay_4', 'on') }}"
+        turn_on:
+          - action: rest_command.dompower_set
+            data: {port: 4, level: 1}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+        turn_off:
+          - action: rest_command.dompower_set
+            data: {port: 4, level: 0}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+      - name: DOMPOWER Outlet 5
+        default_entity_id: switch.dompower_outlet_5
+        unique_id: sedea_531006_switch_5
+        icon: mdi:power-socket-eu
+        availability: >-
+          {{ is_state('sensor.dompower_531006', 'ok')
+             and 5 in (state_attr('sensor.dompower_531006', 'writable') or [])
+             and has_value('binary_sensor.dompower_relay_5') }}
+        state: "{{ is_state('binary_sensor.dompower_relay_5', 'on') }}"
+        turn_on:
+          - action: rest_command.dompower_set
+            data: {port: 5, level: 1}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+        turn_off:
+          - action: rest_command.dompower_set
+            data: {port: 5, level: 0}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+      - name: DOMPOWER Outlet 6
+        default_entity_id: switch.dompower_outlet_6
+        unique_id: sedea_531006_switch_6
+        icon: mdi:power-socket-eu
+        availability: >-
+          {{ is_state('sensor.dompower_531006', 'ok')
+             and 6 in (state_attr('sensor.dompower_531006', 'writable') or [])
+             and has_value('binary_sensor.dompower_relay_6') }}
+        state: "{{ is_state('binary_sensor.dompower_relay_6', 'on') }}"
+        turn_on:
+          - action: rest_command.dompower_set
+            data: {port: 6, level: 1}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+        turn_off:
+          - action: rest_command.dompower_set
+            data: {port: 6, level: 0}
+          - delay: "00:00:01"
+          - action: input_button.press
+            target: {entity_id: input_button.dompower_refresh}
+
+input_button:
+  dompower_refresh:
+    name: DOMPOWER Refresh
+    icon: mdi:refresh
+
+rest_command:
+  dompower_read:
+    method: get
+    timeout: 5
+    url: >-
+      {%- if host is defined and host is string and host == host | trim and host | regex_match('^(?:10[.](?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|172[.](?:1[6-9]|2[0-9]|3[01])|192[.]168)[.](?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])[.](?:25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]?)$') -%}
+        http://{{ host }}/?cmd=511
+      {%- endif -%}
+
+  # Enforce the allowlist again even if called directly from Developer Tools.
+  # An invalid port or stale reading never produces a switching URL.
+  dompower_set:
+    method: get
+    timeout: 5
+    skip_url_encoding: true
+    url: >-
+      {%- set src = 'sensor.dompower_531006' -%}
+      {%- set host = state_attr(src, 'host') -%}
+      {%- set age = as_timestamp(now()) - (state_attr(src, 'sampled_at') | float(0)) -%}
+      {%- if host is defined and host is string and host == host | trim and host | regex_match('^(?:10[.](?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|172[.](?:1[6-9]|2[0-9]|3[01])|192[.]168)[.](?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])[.](?:25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]?)$') -%}
+        http://{{ host }}/?
+        {%- if is_state(src, 'ok') and 0 <= age < 60
+               and port is defined and port is integer and port in [1,2,3,4,5,6]
+               and level is defined and level is integer and level in [0,1]
+               and port in (state_attr(src, 'writable') or []) -%}
+          cmd=200&json=%7B%22port%22%3A{{ port }}%2C%22state%22%3A{{ level }}%7D
+        {%- else -%}
+          cmd=511
+        {%- endif -%}
+      {%- endif -%}
+
+# The event-driven integral also updates when a load stays constant.
+sensor:
+  - platform: integration
+    source: sensor.dompower_power_1
+    name: DOMPOWER Energy 1
+    unique_id: sedea_531006_energy_1
+    unit_prefix: k
+    unit_time: h
+    method: trapezoidal
+    round: 5
+    max_sub_interval: "00:01:00"
+  - platform: integration
+    source: sensor.dompower_power_2
+    name: DOMPOWER Energy 2
+    unique_id: sedea_531006_energy_2
+    unit_prefix: k
+    unit_time: h
+    method: trapezoidal
+    round: 5
+    max_sub_interval: "00:01:00"
+  - platform: integration
+    source: sensor.dompower_power_3
+    name: DOMPOWER Energy 3
+    unique_id: sedea_531006_energy_3
+    unit_prefix: k
+    unit_time: h
+    method: trapezoidal
+    round: 5
+    max_sub_interval: "00:01:00"
+  - platform: integration
+    source: sensor.dompower_power_4
+    name: DOMPOWER Energy 4
+    unique_id: sedea_531006_energy_4
+    unit_prefix: k
+    unit_time: h
+    method: trapezoidal
+    round: 5
+    max_sub_interval: "00:01:00"
+  - platform: integration
+    source: sensor.dompower_power_5
+    name: DOMPOWER Energy 5
+    unique_id: sedea_531006_energy_5
+    unit_prefix: k
+    unit_time: h
+    method: trapezoidal
+    round: 5
+    max_sub_interval: "00:01:00"
+  - platform: integration
+    source: sensor.dompower_power_6
+    name: DOMPOWER Energy 6
+    unique_id: sedea_531006_energy_6
+    unit_prefix: k
+    unit_time: h
+    method: trapezoidal
+    round: 5
+    max_sub_interval: "00:01:00"
